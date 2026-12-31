@@ -19,7 +19,7 @@ Arayüz dili Türkçe; içerik/çıktılar Almanca. Ana bileşenler:
   (ilerleme grafiği, flashcard, kelime listesi PDF).
 - **Kaynaklar**: Çok sayıda Almanya rehberi PDF'i (vize, üniversite, YKS, Ausbildung, Sperrkonto,
   ev bulma, sağlık sigortası vb.) — ücretsiz indirilebilir.
-- **Mündlich Pratik**: Şimdilik sadece admin erişimli (geliştirme aşamasında).
+- **Mündlich Pratik**: Girişli TÜM kullanıcılara açık (admin-only DEĞİL). AI değerlendirme kotası: günde 3 (free) / 10 (premium) / 50 (pro) — `oralQuota.js`. Kapı yalnızca JWT (login) + kota; backend'de admin allowlist yok.
 
 Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) üzerinden içerik üretiyor.
 
@@ -70,7 +70,7 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 │   │   ├── kuendigung.js    → GİRİŞSİZ iptal (kuendigen.html'den): Stripe cancel_at_period_end + CancellationRequest + Textform mail
 │   │   └── webhook.js       → Stripe olaylarını dinler, Mongo'yu günceller (TEK doğruluk kaynağı)
 │   ├── analyze.js           → metin düzeltme (AI çağrısı)  ✅ konum: api/analyze.js (kökte)
-│   ├── oral-sessions.js     → Mündlich pratik oturumları (admin-only; GET/POST)
+│   ├── oral-sessions.js     → Mündlich pratik oturumları (girişli tüm kullanıcılar; GET/POST — admin-only DEĞİL)
 │   └── oral-feedback.js     → Mündlich pratik AI geri bildirimi
 ├── backend/            → ⚠️ ESKİ / KULLANILMAYAN standalone Express sunucusu (aşağıdaki nota bak)
 └── *.pdf               → Almanya rehberleri
@@ -81,7 +81,9 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 >   ve oyunun çağırdığı `/api/user/mistakes` 404 veriyordu).
 > - `backend/` Vercel deploy'undan `.vercelignore` ile hariç tutuluyor (içindeki `.env` canlı sitede açıktaydı).
 > - CLAUDE.md'de eksik olan iki endpoint eklendi: **`api/oral-sessions.js`** ve **`api/oral-feedback.js`**
->   (Mündlich pratik; `oral-sessions.js` içinde `ADMIN_EMAILS` ile admin-only).
+>   (Mündlich pratik). **DÜZELTME (2026-12-31):** Bunlar admin-only DEĞİL — her ikisi de sadece
+>   `verifyAuth` (login) + kota ister; kodda `ADMIN_EMAILS`/admin allowlist yok. Mündlich girişli
+>   tüm kullanıcılara açık (kota: 3/10/50).
 > - `analyze.js` konumu doğrulandı: **`api/analyze.js`**.
 > - `auth.js` `verifyAuth` aslında `{ userId, email }` döner (sadece `userId` değil).
 >
