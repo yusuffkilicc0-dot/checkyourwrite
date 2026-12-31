@@ -11,17 +11,20 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0A0E17">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
   :root{
     --bg:#0A0E17; --surface:#151B2A; --ink:#E8ECF6; --muted:#8B94AB; --line:rgba(148,163,197,0.18);
-    --accent:#FFB224; --accent-2:#FF8A3D; --danger:#F87171; --good:#4ADE80;
+    --accent:#34D399; --accent-2:#10B981; --danger:#F87171; --good:#4ADE80;
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
-  body{ font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.6; }
+  body{ font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.6; }
   .wrap{ max-width:620px; margin:0 auto; padding:28px 16px 60px; }
   .logo{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; color:var(--ink); text-decoration:none; }
   .logo span{ color:var(--accent); }
-  h1{ font-family:'Space Grotesk',sans-serif; font-size:26px; margin:28px 0 6px; }
+  h1{ font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-size:26px; margin:28px 0 6px; }
   .tr{ color:var(--muted); font-size:13.5px; }
   .card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:20px; }
   label{ display:block; font-size:13.5px; font-weight:600; margin:16px 0 6px; }
@@ -32,12 +35,12 @@
   textarea{ min-height:80px; resize:vertical; }
   .radio{ display:flex; gap:10px; align-items:flex-start; margin:8px 0; font-size:14px; font-weight:400; cursor:pointer; }
   .radio input{ margin-top:5px; }
-  .btn{ display:inline-block; border:0; border-radius:11px; padding:13px 22px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15px; cursor:pointer; }
-  .btn-primary{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#14100A; width:100%; margin-top:22px; }
+  .btn{ display:inline-block; border:0; border-radius:11px; padding:13px 22px; font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-weight:700; font-size:15px; cursor:pointer; }
+  .btn-primary{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#04221A; width:100%; margin-top:22px; }
   .btn:disabled{ opacity:.6; cursor:not-allowed; }
   .hint{ font-size:12.5px; color:var(--muted); margin-top:10px; }
   .err{ color:var(--danger); font-size:14px; margin-top:12px; }
-  .ok h2{ font-family:'Space Grotesk',sans-serif; color:var(--good); font-size:20px; margin-bottom:8px; }
+  .ok h2{ font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; color:var(--good); font-size:20px; margin-bottom:8px; }
   .ok dl{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:14px; margin:14px 0; }
   .ok dt{ color:var(--muted); }
   a{ color:var(--accent); }

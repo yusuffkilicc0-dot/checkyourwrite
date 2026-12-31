@@ -13,6 +13,9 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
   :root{
     --bg: #0A0E17;
@@ -24,10 +27,10 @@
     --faint: #5A6379;
     --line: rgba(148,163,197,0.16);
     --line-strong: rgba(148,163,197,0.28);
-    --accent: #FFB224;
-    --accent-2: #FF8A3D;
-    --accent-ink: #14100A;
-    --accent-soft: rgba(255,178,36,0.12);
+    --accent: #34D399;
+    --accent-2: #10B981;
+    --accent-ink: #04221A;
+    --accent-soft: rgba(52,211,153,0.12);
     --warm: #FBBF24;
     --warm-soft: rgba(251,191,36,0.12);
     --danger: #F87171;
@@ -36,7 +39,7 @@
     --violet: #7C5CFF;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -14px rgba(0,0,0,.6);
     --radius: 14px;
-    --glow: 0 0 24px rgba(255,178,36,0.25);
+    --glow: 0 0 24px rgba(52,211,153,0.25);
   }
 
   *{ box-sizing:border-box; }
@@ -48,11 +51,11 @@
       radial-gradient(1000px 700px at -10% 110%, #141126 0%, transparent 55%),
       linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
     background-attachment: fixed;
-    font-family:'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family:'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
     line-height:1.5;
     min-height:100vh;
   }
-  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; font-weight:700; text-wrap:balance; margin:0 0 .3em; }
+  h1,h2,h3{ font-family:'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-weight:700; text-wrap:balance; margin:0 0 .3em; }
   .mono{ font-family:'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
   ::selection{ background:var(--accent-soft); }
   button{ font:inherit; }
@@ -68,12 +71,12 @@
   .home-link span{ color:var(--accent); }
   .home-link:hover{ opacity:.85; }
   .brand-div{ width:1px; height:26px; background:var(--line-strong); }
-  .brand .name{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:17px; letter-spacing:.01em; }
+  .brand .name{ font-family:'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-weight:700; font-size:17px; letter-spacing:.01em; }
   .brand .sub{ font-size:12px; color:var(--muted); margin-top:-2px; font-family:'JetBrains Mono', monospace; }
   nav.tabs{ display:flex; gap:4px; background:var(--surface-2); padding:4px; border-radius:11px; border:1px solid var(--line); }
   nav.tabs button{
     border:0; background:transparent; color:var(--muted); padding:7px 13px; border-radius:8px;
-    cursor:pointer; font-size:13px; font-weight:600; font-family:'Space Grotesk', sans-serif;
+    cursor:pointer; font-size:13px; font-weight:600; font-family:'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
   }
   nav.tabs button.active{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:var(--accent-ink); }
 
@@ -99,7 +102,7 @@
     border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:8px;
     transition:transform .12s ease, box-shadow .12s ease, border-color .12s ease;
   }
-  .mode-card:hover{ transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,.35); border-color:rgba(255,178,36,.4); }
+  .mode-card:hover{ transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,.35); border-color:rgba(52,211,153,.4); }
   .mode-card .icon{ font-size:22px; }
   .mode-card h3{ font-size:17px; margin:0; }
   .mode-card p{ margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
@@ -148,10 +151,10 @@
     width:24px; height:24px; border-radius:7px; background:var(--surface-2); color:var(--ink);
     display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; font-family:'JetBrains Mono',monospace;
   }
-  .de-text{ font-family:'Space Grotesk', sans-serif; font-size:16.5px; line-height:1.5; }
+  .de-text{ font-family:'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-size:16.5px; line-height:1.5; }
   .prompt-box{
     background:var(--surface-2); border-left:3px solid var(--accent); border-radius:8px;
-    padding:14px 16px; font-family:'Space Grotesk', sans-serif; font-size:16.5px; line-height:1.55;
+    padding:14px 16px; font-family:'Plus Jakarta Sans', 'Space Grotesk', sans-serif; font-size:16.5px; line-height:1.55;
   }
 
   .timer-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
@@ -229,18 +232,18 @@
   @keyframes fadeUp{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
   .ai-note{ font-size:12.5px; color:var(--muted); background:var(--warm-soft); border:1px solid rgba(251,191,36,.2); border-radius:8px; padding:8px 12px; margin-bottom:14px; }
   .ai-top{ display:flex; align-items:flex-start; gap:16px; margin-bottom:16px; }
-  .ai-score{ flex-shrink:0; width:60px; height:60px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
+  .ai-score{ flex-shrink:0; width:60px; height:60px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
   .ai-score.sc-great,.ai-label.sc-great{ color:var(--good); } .ai-score.sc-great{ background:rgba(74,222,128,.12); }
   .ai-score.sc-good,.ai-label.sc-good{ color:#60A5FA; } .ai-score.sc-good{ background:rgba(96,165,250,.12); }
   .ai-score.sc-avg,.ai-label.sc-avg{ color:var(--warm); } .ai-score.sc-avg{ background:var(--warm-soft); }
   .ai-score.sc-weak,.ai-label.sc-weak{ color:var(--danger); } .ai-score.sc-weak{ background:var(--danger-soft); }
-  .ai-label{ font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:4px; }
+  .ai-label{ font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:4px; }
   .ai-summary{ font-size:13.5px; color:var(--muted); line-height:1.6; }
   .ai-section-title{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.07em; margin:18px 0 10px; }
   .crit-row{ padding:11px 0; border-bottom:1px solid var(--line); }
   .crit-row:last-of-type{ border-bottom:0; }
   .crit-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:5px; }
-  .crit-name{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14px; color:var(--ink); }
+  .crit-name{ font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-weight:600; font-size:14px; color:var(--ink); }
   .crit-dots{ display:flex; gap:4px; flex-shrink:0; }
   .crit-dots .dot{ width:9px; height:9px; border-radius:50%; background:var(--line-strong); }
   .crit-dots .dot.on{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); }
@@ -249,10 +252,10 @@
   .imp-row{ background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:11px 14px; margin-bottom:9px; }
   .imp-point{ font-size:13.5px; color:var(--ink); margin-bottom:6px; }
   .imp-example{ font-size:13px; color:var(--accent); font-family:'JetBrains Mono',monospace; line-height:1.6; background:var(--accent-soft); border-radius:7px; padding:8px 11px; }
-  .ai-next{ margin-top:16px; padding:12px 15px; background:var(--accent-soft); border:1px solid rgba(255,178,36,.2); border-radius:9px; font-size:13.5px; color:var(--ink); line-height:1.55; }
+  .ai-next{ margin-top:16px; padding:12px 15px; background:var(--accent-soft); border:1px solid rgba(52,211,153,.2); border-radius:9px; font-size:13.5px; color:var(--ink); line-height:1.55; }
   /* ── seviye seçici + A2/B1/B2 sınav simülasyonu ── */
   .level-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 6px; }
-  .level-tab{ color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 16px; cursor:pointer; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
+  .level-tab{ color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 16px; cursor:pointer; font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
   .level-tab small{ font-weight:500; font-size:11px; opacity:.8; }
   .level-tab:hover{ border-color:var(--line-strong); color:var(--ink); }
   .level-tab.active{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
@@ -262,7 +265,7 @@
   .task-details summary{ cursor:pointer; color:var(--muted); font-size:13px; margin-bottom:8px; }
   .bubble{ border-radius:12px; padding:12px 15px; border:1px solid var(--line); }
   .bubble-pruefer{ background:rgba(124,92,255,0.10); border-color:rgba(124,92,255,0.35); }
-  .bubble-partner{ background:var(--accent-soft); border-color:rgba(255,178,36,0.35); }
+  .bubble-partner{ background:var(--accent-soft); border-color:rgba(52,211,153,0.35); }
   .bubble-who{ font-size:12px; color:var(--muted); font-weight:600; }
   .turn-task{ font-size:13.5px; color:var(--ink); }
 </style>
@@ -271,14 +274,14 @@
 <div id="login-gate" style="display:none; min-height:100vh; align-items:center; justify-content:center; padding:24px; text-align:center;">
   <div style="max-width:460px;">
     <div style="font-size:52px; margin-bottom:18px;">🎤</div>
-    <h1 style="font-family:'Space Grotesk',sans-serif; font-size:26px; color:#E8ECF6; margin-bottom:12px;">Mündlich Pratik</h1>
+    <h1 style="font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-size:26px; color:#E8ECF6; margin-bottom:12px;">Mündlich Pratik</h1>
     <p style="color:#8B94AB; font-size:15px; line-height:1.6; margin-bottom:10px;">
       telc A2, B1, B2 ve C1 Hochschule sözlü sınavlarını mikrofonla, adım adım simüle et, AI'dan telc kriterlerine göre geri bildirim al.
     </p>
     <p style="color:#8B94AB; font-size:14px; line-height:1.6; margin-bottom:26px;">
-      Ücretsiz hesapla günde <strong style="color:#FFB224;">3 AI değerlendirmesi</strong>. Premium ile günde 10, Pro ile günde 50.
+      Ücretsiz hesapla günde <strong style="color:#34D399;">3 AI değerlendirmesi</strong>. Premium ile günde 10, Pro ile günde 50.
     </p>
-    <a href="/?login=1&next=muendlich" style="display:inline-block; padding:12px 24px; background:linear-gradient(135deg,#FFB224,#FF8A3D); color:#14100A; text-decoration:none; border-radius:11px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;">Giriş yap / Ücretsiz hesap aç →</a>
+    <a href="/?login=1&next=muendlich" style="display:inline-block; padding:12px 24px; background:linear-gradient(135deg,#34D399,#10B981); color:#04221A; text-decoration:none; border-radius:11px; font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-weight:700; font-size:14px;">Giriş yap / Ücretsiz hesap aç →</a>
   </div>
 </div>
 
