@@ -42,13 +42,15 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 
 ```
 /
-├── index.html          → Ana sayfa (düzeltici + Premium modal + email login modal + #resources-page [Kaynaklar])
+├── index.html          → Ana sayfa (düzeltici + Premium modal + email login modal). Nav "📚 Kaynaklar" artık /kaynaklar'a gider.
 ├── dashboard.html      → Hesabım/Profil (abonelik yönetimi, Pro özellikleri). Girişten sonra index'teki "👤 Profilim" butonu buraya götürür.
 ├── kuendigen.html      → §312k BGB "Kündigungsbutton": GİRİŞSİZ iptal formu (Almanya yasal zorunluluğu)
 ├── about.html, privacy.html, muendlich.html
 ├── muendlich-levels.js → Mündlich pratik seviye/konu tanımları (frontend kullanır)
 ├── game/
 │   └── index.html      → Çeviri Oyunu (temiz URL: /game)
+├── kaynaklar/
+│   └── index.html      → Kaynaklar (temiz URL: /kaynaklar): PDF rehberleri, canlı arama + kategori filtresi + JSON-LD SEO. (Eskiden index.html içinde #resources-page JS-toggle'dı; 2026-12-31'de ayrı sayfaya taşındı.)
 ├── api/                → Vercel serverless functions (PRODUCTION backend — gerçekte çalışan bu)
 │   ├── _lib/
 │   │   ├── db.js        → connectDB()  (MongoDB bağlantısı)
@@ -142,7 +144,7 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
 
 ### 4.4 Temiz URL'ler (Vercel klasör yöntemi)
 - `.html` uzantısını gizlemek için `sayfa/index.html` klasör yapısı kullanılıyor
-  (örn. `game/index.html` → `/game`). Vercel bunu otomatik `/game`'e bağlar.
+  (örn. `game/index.html` → `/game`, `kaynaklar/index.html` → `/kaynaklar`). Vercel bunu otomatik bağlar.
 - Klasöre taşınan dosyada iç linkler **kök-göreli** olmalı (`/game`, `/api/...`, `/dashboard.html`)
   ki konum değişince bozulmasın.
 - Eski `game.html` silindi; tüm linkler `/game`'e güncellendi.
@@ -236,6 +238,10 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
 - ✅ `webhook.js`'e `customer.subscription.updated` işleme eklendi + `dahlia` API'sine göre `cancel_at` tespiti.
 - ✅ `NEXT_PUBLIC_SITE_URL` env'i eklendi.
 - ✅ Uçtan uca canlı test edildi: ödeme → portal → iptal → webhook 200 → Mongo `cancel_at_period_end: true`.
+- ✅ **(2026-12-31) Koyu emerald bold tema:** tüm sayfalarda (index, game, dashboard, kuendigen, muendlich)
+  turuncu (#FFB224) vurgu → emerald (#34D399/#10B981), Plus Jakarta Sans fontlar. Sadece CSS; JS/markup/ID aynı.
+- ✅ **(2026-12-31) `/kaynaklar` sayfası:** PDF rehberleri ayrı temiz-URL sayfaya taşındı (canlı arama +
+  kategori + JSON-LD SEO + sitemap). index.html'den eski `#resources-page` bloğu kaldırıldı.
 
 ### Ertelenen / açık işler
 - ⏸ **Pause (aboneliği duraklatma):** Stripe portal bunu sunmuyor; ayrı custom buton + `pause_collection`
