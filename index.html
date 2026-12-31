@@ -356,6 +356,37 @@
     transition: transform 0.18s, box-shadow 0.18s; }
   .pdf-btn:hover { transform: translateY(-1px); box-shadow: var(--glow-accent); }
 
+  /* ── Editör başlığı + örnek + büyütme ── */
+  .intro h1 { font-weight: 800; }
+  .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+  .editor-head .result-label { margin-bottom: 0; }
+  .example-btn { font-family: var(--display); font-size: 12.5px; font-weight: 600; color: var(--accent);
+    background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.28); border-radius: 9px; padding: 7px 13px; cursor: pointer;
+    transition: all 0.16s; }
+  .example-btn:hover { background: rgba(52,211,153,0.14); border-color: var(--accent); transform: translateY(-1px); }
+  .input-box textarea { height: 260px; font-size: 16px; }
+  .corrected-box { font-size: 16px; }
+
+  /* ── Bilgi / nasıl çalışır / çapraz linkler ── */
+  .info { max-width: 820px; margin: 4rem auto 0; padding: 0 1.5rem; }
+  .info-title { font-family: var(--display); font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+  .info-sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 1.8rem; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 2.6rem; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px; text-align: center; }
+  .step-n { font-family: var(--display); font-weight: 800; font-size: 13px; color: #04221A;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .step h3 { font-family: var(--display); font-size: 15.5px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .step p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .promo-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .promo { display: flex; flex-direction: column; gap: 6px; text-decoration: none; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+  .promo:hover { transform: translateY(-4px); border-color: rgba(52,211,153,0.35); box-shadow: 0 14px 40px rgba(0,0,0,0.4); }
+  .promo .emoji { font-size: 28px; }
+  .promo h3 { font-family: var(--display); font-size: 16px; font-weight: 700; color: var(--text); }
+  .promo p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .promo .go { font-family: var(--display); font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+
   /* ── Erişilebilirlik & mobil ── */
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
@@ -373,6 +404,8 @@
     .toast { min-width: 0; max-width: none; }
     .bg-orb.amber { width: 260px; height: 260px; }
     .bg-orb.violet { width: 300px; height: 300px; }
+    .steps { grid-template-columns: 1fr; }
+    .promo-row { grid-template-columns: 1fr; }
   }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -419,6 +452,10 @@
     <button class="lvl" onclick="setLvl(this,'B1')">B1</button>
     <button class="lvl on" onclick="setLvl(this,'B2')">B2</button>
     <button class="lvl" onclick="setLvl(this,'C1')">C1</button>
+  </div>
+  <div class="editor-head">
+    <div class="result-label">✍️ Senin metnin</div>
+    <button class="example-btn" type="button" onclick="tryExample()">📄 Örnek metin dene</button>
   </div>
   <div class="input-box">
     <textarea id="inputText" placeholder="Almanca metninizi buraya yazın veya yapıştırın..." oninput="onType()"></textarea>
@@ -500,10 +537,30 @@
     <div class="no-filter-results" id="noFilterResults">Bu türde hata bulunamadı.</div>
   </div>
 </main>
- <!-- ========================= -->
-<!-- RESOURCES PAGE -->
-<!-- ========================= -->
 
+<section class="info">
+  <div class="info-title">Nasıl çalışır?</div>
+  <div class="info-sub">Üç adımda Almancanı geliştir.</div>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><h3>Yaz veya yapıştır</h3><p>Almanca metnini kutuya yaz, seviyeni seç (A2–C1).</p></div>
+    <div class="step"><div class="step-n">2</div><h3>Düzelt'e bas</h3><p>Gramer, yazım, noktalama ve büyük/küçük harf hatalarını anında gör.</p></div>
+    <div class="step"><div class="step-n">3</div><h3>Öğren & ilerle</h3><p>Her hatanın açıklamasını oku, puanını gör, eşanlamlılarla zenginleştir.</p></div>
+  </div>
+  <div class="promo-row">
+    <a class="promo" href="/game">
+      <span class="emoji">🎰</span>
+      <h3>Çeviri Oyunu</h3>
+      <p>Türkçe cümleyi Almancaya çevir, puan topla, seri yap — yazarak ya da konuşarak.</p>
+      <span class="go">Oyna →</span>
+    </a>
+    <a class="promo" href="/kaynaklar">
+      <span class="emoji">📚</span>
+      <h3>Ücretsiz Rehberler</h3>
+      <p>Vize, üniversite, YKS, Ausbildung, ev bulma ve daha fazlası için 40+ PDF rehber.</p>
+      <span class="go">İncele →</span>
+    </a>
+  </div>
+</section>
 
 <footer>
   © 2026 checkyourwrite · <a href="/privacy.html">Datenschutz</a> · <a href="/about.html">Hakkında</a> · <a href="/kuendigen.html">Verträge hier kündigen</a>
@@ -1145,6 +1202,16 @@ document.addEventListener('DOMContentLoaded', function() {
 // ============================================
 // RESOURCES PAGE FUNCTIONS
 // ============================================
+
+// Örnek metin yükle (boş durum sürtünmesini azaltır)
+function tryExample() {
+  const ta = document.getElementById('inputText');
+  if (!ta) return;
+  ta.value = "Gestern ich habe ein interessantes Buch gelesen. Das Buch war über die Geschichte von Deutschland und ich habe viel gelernt. Ich denke dass lesen sehr wichtig ist für lernen eine Sprache.";
+  if (typeof onType === 'function') onType();
+  ta.focus();
+  ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 // Ana sayfayı göster
 function showMainPage() {
