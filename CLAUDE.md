@@ -42,27 +42,32 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 
 ```
 /
-├── index.html          → Ana sayfa (metin düzeltici + Premium modal + email login modal + kaynaklar)
-├── dashboard.html      → Hesabım sayfası (abonelik yönetimi, Pro özellikleri)
+├── index.html          → Ana sayfa (düzeltici + Premium modal + email login modal + #resources-page [Kaynaklar])
+├── dashboard.html      → Hesabım/Profil (abonelik yönetimi, Pro özellikleri). Girişten sonra index'teki "👤 Profilim" butonu buraya götürür.
+├── kuendigen.html      → §312k BGB "Kündigungsbutton": GİRİŞSİZ iptal formu (Almanya yasal zorunluluğu)
 ├── about.html, privacy.html, muendlich.html
+├── muendlich-levels.js → Mündlich pratik seviye/konu tanımları (frontend kullanır)
 ├── game/
 │   └── index.html      → Çeviri Oyunu (temiz URL: /game)
 ├── api/                → Vercel serverless functions (PRODUCTION backend — gerçekte çalışan bu)
 │   ├── _lib/
-│   │   ├── db.js       → connectDB()  (MongoDB bağlantısı)
-│   │   ├── models.js   → Mongoose şemaları: User, Subscription, Correction, OralSession
-│   │   └── auth.js     → verifyAuth(req)  → JWT doğrular, { userId, email } döner
+│   │   ├── db.js        → connectDB()  (MongoDB bağlantısı)
+│   │   ├── models.js    → Mongoose: User, Subscription, Correction, OralSession, CancellationRequest, RateLimit
+│   │   ├── auth.js      → verifyAuth(req)  → JWT doğrular, { userId, email } döner
+│   │   ├── rateLimit.js → hit()/clientIp()/hashKey() — Mongo TTL tabanlı hız sınırı (spam koruması)
+│   │   └── oralQuota.js → Mündlich günlük AI değerlendirme kotası
 │   ├── auth/
 │   │   ├── send-verification.js  → e-postaya 6 haneli kod gönderir
 │   │   └── verify-code.js        → kodu doğrular, JWT üretir
 │   ├── user/
 │   │   ├── profile.js       → kullanıcı profili (plan dahil) döner
-│   │   └── corrections.js   → düzeltme geçmişi
+│   │   ├── corrections.js   → düzeltme geçmişi
+│   │   └── mistakes.js      → hata defteri (oyun için; cihazlar arası senkron, timestamp-merge)
 │   ├── stripe/
-│   │   ├── portal.js        → Stripe Customer Portal oturumu açar (iptal/plan değiştir)
-│   │   └── webhook.js       → Stripe olaylarını dinler, Mongo'yu günceller
+│   │   ├── portal.js        → Stripe Customer Portal (GİRİŞLİ iptal/plan değiştir)
+│   │   ├── kuendigung.js    → GİRİŞSİZ iptal (kuendigen.html'den): Stripe cancel_at_period_end + CancellationRequest + Textform mail
+│   │   └── webhook.js       → Stripe olaylarını dinler, Mongo'yu günceller (TEK doğruluk kaynağı)
 │   ├── analyze.js           → metin düzeltme (AI çağrısı)  ✅ konum: api/analyze.js (kökte)
-│   ├── mistakes.js          → hata defteri (oyun için; cihazlar arası senkron, timestamp-merge)
 │   ├── oral-sessions.js     → Mündlich pratik oturumları (admin-only; GET/POST)
 │   └── oral-feedback.js     → Mündlich pratik AI geri bildirimi
 ├── backend/            → ⚠️ ESKİ / KULLANILMAYAN standalone Express sunucusu (aşağıdaki nota bak)
@@ -77,7 +82,16 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 >   (Mündlich pratik; `oral-sessions.js` içinde `ADMIN_EMAILS` ile admin-only).
 > - `analyze.js` konumu doğrulandı: **`api/analyze.js`**.
 > - `auth.js` `verifyAuth` aslında `{ userId, email }` döner (sadece `userId` değil).
-> - Tüm Mongo şemaları (bölüm 6) kodla **birebir uyuşuyor**.
+>
+> **Denetim (2026-12-31): İKİ İPTAL AKIŞI — tutarlı, çelişki yok.**
+> - `dashboard.html` → `portalAc('cancel')` → `portal.js` → Stripe Customer Portal (girişli).
+> - `kuendigen.html` → `kuendigung.js` → `stripe.subscriptions.update({cancel_at_period_end:true})` (girişsiz, §312k BGB).
+> - İKİSİ DE Mongo'yu doğrudan DEĞİL, aynı `customer.subscription.updated` webhook'u üzerinden günceller
+>   → webhook tek doğruluk kaynağı, çifte yazma yok. `kuendigung.js` ek olarak `CancellationRequest`
+>   (yasal ispat) yazar ve Textform onay maili atar. `models.js` `CancellationRequest` + `RateLimit`'i ihraç eder (import sağlam).
+> - Küçük not: `kuendigung.js` önce Stripe'ı iptal eder, sonra kayıt/mail yapar; sonraki adım patlarsa
+>   kullanıcı 500 görür ama iptal gerçekleşmiştir (nadir; sağlamlaştırılabilir).
+> - Bölüm 6 şemaları bu denetimde güncellendi (yeni User alanları + CancellationRequest + RateLimit eklendi).
 >
 > **⚠️ `backend/` klasörü hakkında (ÖNEMLİ):** Bu klasör, `api/` serverless fonksiyonlarından **ayrı**,
 > eski bir **standalone Express sunucusudur** (`server.js` → `PORT 5000`, CommonJS `require`, kendi
@@ -155,6 +169,11 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
 - Public key: `pk_live_...` (canlı). `index.html` içinde.
 
 ### Abonelik yönetimi (iptal / plan değiştir)
+> **İKİ iptal yolu var, ikisi de tutarlı** (webhook tek doğruluk kaynağı — bkz. bölüm 3 denetim notu):
+> 1. **Girişli:** `dashboard.html` → portal (aşağıda).
+> 2. **Girişsiz (§312k BGB zorunlu):** `kuendigen.html` → `POST /api/stripe/kuendigung` → Stripe'ta
+>    `cancel_at_period_end:true` + `CancellationRequest` kaydı + Textform onay maili. İkisi de aynı
+>    `customer.subscription.updated` webhook'uyla Mongo'yu güncelletir.
 - `dashboard.html` → "İptal Et" → `portalAc('cancel')` → `POST /api/stripe/portal { flow:'cancel' }`
   → dönen `url`'e yönlendir. "Plan Yükselt" ise şu an `/index.html?plans=1`'e gidiyor (portal update
   akışı değil — çünkü Stripe portal'da "Switch plans" kapalı; açılırsa `portalAc('update')`'e bağlanabilir).
@@ -181,8 +200,9 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
 ## 6. Mongo şemaları (özet — kaynak: `api/_lib/models.js`)
 
 - **User:** `email`, `password_hash`, `created_at`, `subscription_plan` (`free|premium|pro`),
-  `stripe_customer_id`, `is_verified`, `verification_token(+expires)`, `last_login`,
-  `usage_date` (`YYYY-MM-DD`), `usage_count`.
+  `stripe_customer_id`, `is_verified`, `verification_token(+expires)`, **`verification_attempts`** (brute-force),
+  `last_login`, `usage_date`/`usage_count` (free düzeltici limiti),
+  **`oral_usage_date`/`oral_usage_count`** (Mündlich günlük AI kotası, bkz. `oralQuota.js`).
   → **Not:** `User`'da `cancel_at_period_end` YOK; iptal bayrağı `Subscription`'da tutuluyor.
 - **Subscription:** `user_id`, `stripe_subscription_id`, `stripe_customer_id`, `plan` (`premium|pro`),
   `status` (`active|canceled|past_due`), `current_period_start/end`, **`cancel_at_period_end`** (Boolean),
@@ -190,6 +210,11 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
 - **Correction:** `user_id`, `original_text`, `corrected_text`, `mistakes[]` (`original/suggested/rule/position`),
   `created_at`, `language`.
 - **OralSession:** Mündlich pratik oturumları (mode, ai_score, kriterler, self_ratings vb.).
+- **CancellationRequest:** `name`, `email`, `kind` (`ordentlich|ausserordentlich`), `reason`,
+  `requested_date`, `received_at`, `matched` (abonelik bulundu mu), `subscriptions[]`, `ip`.
+  → §312k BGB iptal beyanlarının yasal ispat kaydı (`kuendigung.js` yazar).
+- **RateLimit:** `_id` (`"<anahtar>:<pencere>"`), `count`, `expiresAt` (Mongo TTL ile otomatik silinir).
+  → Sabit pencereli hız sınırı (`rateLimit.js`).
 - Serverless "OverwriteModelError" önlemi: `mongoose.models.X || mongoose.model('X', schema)`.
 
 ---

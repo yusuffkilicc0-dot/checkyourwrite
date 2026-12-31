@@ -66,6 +66,9 @@ export default async function handler(req, res) {
   }
 
   const receivedAt = new Date();
+  // Stripe'ta iptal gerçekleşti mi? Gerçekleştiyse sonraki adım (kayıt/mail) patlasa
+  // bile kullanıcıya 500 DÖNMEYECEĞİZ — fesih yasal olarak geçerlidir (§312k BGB).
+  let stripeDone = false;
   try {
     await connectDB();
 
@@ -97,6 +100,8 @@ export default async function handler(req, res) {
         cancelled.push({ id: sub.id, plan: planOf(updated), ends_at: periodEnd(updated) });
       }
     }
+    // Buraya geldiysek Stripe tarafındaki iptal(ler) tamam — fesih artık geçerli.
+    stripeDone = true;
 
     await CancellationRequest.create({
       name, email, kind, reason, requested_date: requestedDate,
@@ -146,6 +151,20 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, received_at: receivedAt.toISOString(), received_at_text: fmtDateTime(receivedAt) });
   } catch (err) {
     console.error('[stripe/kuendigung] hata:', err?.message, err?.raw?.code);
+    // İptal Stripe'ta zaten gerçekleştiyse (sadece kayıt/mail adımı patladıysa) kullanıcıya
+    // BAŞARI döndür — fesih geçerli. Kayıt/mail'i elle tamamlamak için sahibe uyarı gönder.
+    if (stripeDone) {
+      try {
+        await mailer.sendMail({
+          from: `"CheckYourWrite" <${process.env.EMAIL_USER}>`,
+          to: process.env.EMAIL_USER,
+          subject: `⚠️ Kündigung durchgeführt, aber Nachverarbeitung fehlgeschlagen: ${email}`,
+          text: `Stripe-Kündigung war ERFOLGREICH, aber das Speichern/Mailen schlug fehl.\nBitte Eingangsbestätigung (Textform) manuell senden und Datensatz prüfen.\n\nName: ${name}\nE-Mail: ${email}\nArt: ${kind}\nGrund: ${reason || '-'}\nEingang: ${fmtDateTime(receivedAt)}\nFehler: ${err?.message}`,
+        });
+      } catch (e2) { console.error('kuendigung fallback admin mail hatasi:', e2?.message); }
+      return res.status(200).json({ success: true, received_at: receivedAt.toISOString(), received_at_text: fmtDateTime(receivedAt) });
+    }
+    // İptal gerçekleşmeden patladıysa: gerçek hata → 500.
     return res.status(500).json({
       success: false,
       message: 'Ihre Kündigung konnte gerade nicht automatisch verarbeitet werden. Bitte senden Sie sie per E-Mail an ' + (process.env.EMAIL_USER || 'uns') + ' – sie ist damit ebenfalls wirksam.',
