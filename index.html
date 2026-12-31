@@ -387,6 +387,18 @@
   .promo p { font-size: 13px; color: var(--muted); line-height: 1.5; }
   .promo .go { font-family: var(--display); font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
 
+  /* ── Hata Defteri (yerel) ── */
+  .nb-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; margin: 6px 0 16px; }
+  .nb-empty { text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; padding: 24px 10px; }
+  .nb-item { background: rgba(148,163,197,0.05); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; text-align: left; }
+  .nb-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+  .nb-wrong { font-family: var(--mono); font-size: 13px; text-decoration: line-through; color: var(--faint); }
+  .nb-arrow { color: var(--faint); font-size: 12px; }
+  .nb-right { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .nb-exp { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .nb-del { margin-left: auto; background: none; border: none; color: var(--faint); cursor: pointer; font-size: 14px; line-height: 1; padding: 2px 4px; }
+  .nb-del:hover { color: var(--red); }
+
   /* ── Erişilebilirlik & mobil ── */
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
@@ -426,6 +438,7 @@
     <a href="/game" target="_blank" class="nav-game">🎰 Çeviri Oyunu</a>
     <a href="#" onclick="openMuendlich(); return false;" class="nav-game">🎤 Mündlich Pratik</a>
     <a href="/kaynaklar">📚 Kaynaklar</a>
+    <a href="#" onclick="openNotebook(); return false;">📕 Defterim <span class="nb-count-num">0</span></a>
     <button class="btn btn-primary" onclick="showPremiumModal()">✦ Premium</button>
     <span id="premium-status" style="font-size:12px;"></span>
     <button id="loginBtn" class="btn btn-ghost" onclick="askForEmail()">Giriş yap</button>
@@ -535,6 +548,10 @@
     <div class="filter-tabs" id="filterTabs"></div>
     <div class="err-list" id="errList"></div>
     <div class="no-filter-results" id="noFilterResults">Bu türde hata bulunamadı.</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+      <button class="copy-btn" id="saveNotebookBtn" onclick="addErrorsToNotebook()" style="display:none;">📕 Hataları defterime ekle</button>
+      <button class="copy-btn" onclick="openNotebook()">📖 Hata Defterim (<span class="nb-count-num">0</span>)</button>
+    </div>
   </div>
 </main>
 
@@ -561,6 +578,16 @@
     </a>
   </div>
 </section>
+
+<div class="modal-overlay" id="notebookModal" style="display:none;">
+  <div class="modal-card wide">
+    <div class="modal-title">📕 Hata Defterim</div>
+    <div class="modal-sub">Düzeltmelerinden kaydettiğin hatalar — bu cihazda saklanır, istediğin zaman tekrar çalış.</div>
+    <div class="nb-list" id="nbList"></div>
+    <button class="modal-btn neutral" onclick="clearNotebook()">Defteri temizle</button>
+    <button class="modal-btn primary" onclick="closeNotebook()">Kapat</button>
+  </div>
+</div>
 
 <footer>
   © 2026 checkyourwrite · <a href="/privacy.html">Datenschutz</a> · <a href="/about.html">Hakkında</a> · <a href="/kuendigen.html">Verträge hier kündigen</a>
@@ -796,6 +823,9 @@ function renderResult(r) {
   document.getElementById('listenBtn').style.display =
     (planNow === 'premium' || planNow === 'pro') ? 'inline-block' : 'none';
   const errors = r.errors || [];
+  lastErrors = errors;
+  const saveNbBtn = document.getElementById('saveNotebookBtn');
+  if (saveNbBtn) saveNbBtn.style.display = errors.length ? 'inline-flex' : 'none';
   const typeMap = { gram: 'Gramer', spell: 'Yazım', punct: 'Noktalama', case: 'Büyük/Küçük Harf' };
   const dotColors = { gram: '#F87171', spell: '#60A5FA', punct: '#FBBF24', case: '#F472B6' };
 
@@ -1202,6 +1232,47 @@ document.addEventListener('DOMContentLoaded', function() {
 // ============================================
 // RESOURCES PAGE FUNCTIONS
 // ============================================
+
+/* ── Hata Defteri (yerel / cihaza özel) ── */
+let lastErrors = [];
+function getNotebook(){ try { return JSON.parse(localStorage.getItem('cyw_notebook') || '[]'); } catch(e) { return []; } }
+function setNotebook(a){ localStorage.setItem('cyw_notebook', JSON.stringify(a)); updateNbCount(); }
+function nbKey(e){ return (e.original||'') + '→' + (e.correction||''); }
+function updateNbCount(){ const n = getNotebook().length; document.querySelectorAll('.nb-count-num').forEach(el => el.textContent = n); }
+function addErrorsToNotebook(){
+  if (!lastErrors.length) { showToast('Kaydedilecek hata yok.', 'info'); return; }
+  const nb = getNotebook();
+  const seen = new Set(nb.map(nbKey));
+  let added = 0;
+  lastErrors.forEach(e => {
+    const k = nbKey(e);
+    if (!seen.has(k)) { nb.unshift({ type: e.type, original: e.original, correction: e.correction, explanation: e.explanation, ts: Date.now() }); seen.add(k); added++; }
+  });
+  if (nb.length > 500) nb.length = 500;
+  setNotebook(nb);
+  showToast(added ? (added + ' hata defterine eklendi 📕') : 'Bu hatalar zaten defterinde.', added ? 'success' : 'info');
+}
+function openNotebook(){ renderNotebook(); document.getElementById('notebookModal').style.display = 'flex'; }
+function closeNotebook(){ document.getElementById('notebookModal').style.display = 'none'; }
+function removeNbItem(i){ const nb = getNotebook(); nb.splice(i, 1); setNotebook(nb); renderNotebook(); }
+function clearNotebook(){ if (!getNotebook().length) { closeNotebook(); return; } if (!confirm('Hata defterin tamamen silinsin mi?')) return; setNotebook([]); renderNotebook(); }
+function renderNotebook(){
+  const nb = getNotebook();
+  const list = document.getElementById('nbList');
+  const typeMap = { gram: 'Gramer', spell: 'Yazım', punct: 'Noktalama', case: 'Büyük/Küçük' };
+  if (!nb.length) { list.innerHTML = '<div class="nb-empty">Defterin henüz boş.<br>Bir metni düzelttikten sonra <strong>"Hataları defterime ekle"</strong> ile buraya kaydedebilirsin.</div>'; return; }
+  list.innerHTML = nb.map((e, i) =>
+    '<div class="nb-item"><div class="nb-top">' +
+      '<span class="err-type type-' + (e.type || 'gram') + '">' + (typeMap[e.type] || 'Hata') + '</span>' +
+      '<span class="nb-wrong">' + esc(e.original || '') + '</span>' +
+      '<span class="nb-arrow">→</span>' +
+      '<span class="nb-right">' + esc(e.correction || '') + '</span>' +
+      '<button class="nb-del" title="Sil" onclick="removeNbItem(' + i + ')">✕</button>' +
+    '</div>' + (e.explanation ? '<div class="nb-exp">' + esc(e.explanation) + '</div>' : '') + '</div>'
+  ).join('');
+}
+
+updateNbCount();
 
 // Örnek metin yükle (boş durum sürtünmesini azaltır)
 function tryExample() {
