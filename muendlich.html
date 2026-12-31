@@ -515,7 +515,8 @@ if(!state || !Array.isArray(state.sessions)) state = { sessions: [], prefs:{ qui
 if(!state.prefs) state.prefs = { quickPrep:false };
 if(!state.prefs.level) state.prefs.level = "B1";
 
-/* Kalıcı kayıt: şimdilik localStorage. (3. adımda MongoDB'ye bağlanacak.) */
+/* Kalıcı kayıt: localStorage (anında + çevrimdışı yedek). Ayrıca saveFlow() içinde
+   /api/oral-sessions ile MongoDB'ye senkronlanır (hesaba bağlı kalıcı geçmiş). */
 async function persistState(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify(state));
