@@ -627,14 +627,95 @@ function renderLiveTranscript(){
   const el = document.getElementById("live-transcript");
   if(el) el.innerHTML = esc(recordBuffer) + '<span class="interim">'+esc(lastInterim)+'</span>';
 }
+/* ---------- Whisper: doğru ses→yazı (aksanlı Almanca) ---------- */
+let mediaStream = null, mediaRecorder = null, audioChunks = [];
+let sttDisabled = false; // OPENAI_API_KEY yoksa (503) bir daha deneme
+
+async function startAudioCapture(){
+  mediaRecorder = null; audioChunks = [];
+  if(sttDisabled || !navigator.mediaDevices || !window.MediaRecorder) return;
+  try{
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const mr = new MediaRecorder(mediaStream);
+    mr.ondataavailable = (e)=>{ if(e.data && e.data.size) audioChunks.push(e.data); };
+    mr.start();
+    mediaRecorder = mr;
+  }catch(e){
+    mediaRecorder = null;
+    if(mediaStream){ try{ mediaStream.getTracks().forEach(t=>t.stop()); }catch(_){} mediaStream = null; }
+  }
+}
+function stopAudioCapture(){
+  return new Promise((resolve)=>{
+    const mr = mediaRecorder; mediaRecorder = null;
+    const cleanup = ()=>{ if(mediaStream){ try{ mediaStream.getTracks().forEach(t=>t.stop()); }catch(_){} mediaStream = null; } };
+    if(!mr || mr.state === "inactive"){ cleanup(); resolve(null); return; }
+    mr.onstop = ()=>{
+      const blob = audioChunks.length ? new Blob(audioChunks, { type: audioChunks[0].type || "audio/webm" }) : null;
+      audioChunks = []; cleanup(); resolve(blob);
+    };
+    try{ mr.stop(); }catch(e){ cleanup(); resolve(null); }
+  });
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(String(fr.result).split(",")[1] || "");
+    fr.onerror = reject;
+    fr.readAsDataURL(blob);
+  });
+}
+async function transcribeBlob(blob){
+  if(sttDisabled || !blob || blob.size < 1500) return null;
+  const token = localStorage.getItem("checkyourwrite_jwt_token");
+  if(!token) return null;
+  try{
+    const b64 = await blobToBase64(blob);
+    if(!b64) return null;
+    const res = await fetch("/api/transcribe", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer "+token },
+      body: JSON.stringify({ audio:b64, mime: blob.type || "audio/webm" })
+    });
+    if(res.status === 503){ sttDisabled = true; return null; } // anahtar yok → tekrar deneme
+    if(!res.ok) return null;
+    const data = await res.json();
+    return (data && data.success && data.text) ? data.text : null;
+  }catch(e){ return null; }
+}
+
+/* Mikrofonu durdur: önce tarayıcı metnini ANINDA göster, sonra Whisper ile iyileştir.
+   Whisper yoksa/başarısızsa tarayıcı metni kalır → akış asla bozulmaz. */
+async function finishMicAndTranscribe(){
+  const webText = stopRecording();   // tarayıcı tanıması (anında)
+  flow.reviewText = webText;
+  flow.itemPhase = "review";
+  flow.sttPending = true;
+  render();
+  let blob = null;
+  try{ blob = await stopAudioCapture(); }catch(e){}
+  const better = await transcribeBlob(blob);
+  if(!flow || flow.itemPhase !== "review") return;
+  flow.sttPending = false;
+  const badge = document.getElementById("stt-pending");
+  if(badge) badge.remove();
+  const ta = document.getElementById("review-text");
+  // Kullanıcı bu sırada düzenlemediyse Whisper metnini yerleştir (düzenlediyse dokunma)
+  if(better && flow.reviewText === webText){
+    flow.reviewText = better;
+    if(ta && (ta.value === webText || ta.value.trim() === "")) ta.value = better;
+  }
+}
+
 function startRecording(){
   recordBuffer = "";
   lastInterim = "";
+  startAudioCapture(); // Whisper için ses de kaydet (izin yoksa sessiz; tarayıcı tanıması yine çalışır)
   if(!supportsRecognition()) return;
   recognizer = makeRecognizer({
     onFinal(chunk){ recordBuffer += chunk; renderLiveTranscript(); },
     onInterim(text){ lastInterim = text; renderLiveTranscript(); },
-    onError(){ /* e.g. no-speech / not-allowed: ignore, user can still edit text manually */ }
+    onError(){ /* no-speech / not-allowed: yoksay, Whisper + elle düzenleme devrede */ }
   });
   recognizer._start();
 }
@@ -699,11 +780,9 @@ function chosenOptionData(){ return flow.chosen === "b" ? flow.topic.b : flow.to
 function discussionPrompts(topic){ return [topic.discussion.statement].concat(topic.discussion.turns); }
 
 function goToSpeak(){ flow.step = "speak"; flow.itemPhase = undefined; flow.timing.speak = 0; flow.timing.overTime = false; render(); }
-function stopSpeak(){
+async function stopSpeak(){
   if(activeTimer){ activeTimer.stop(); activeTimer = null; }
-  flow.reviewText = stopRecording();
-  flow.itemPhase = "review";
-  render();
+  await finishMicAndTranscribe();
 }
 function speakConfirm(){
   const v = document.getElementById("review-text");
@@ -1444,7 +1523,7 @@ function renderLvlTurn(){
   } else if(phase === "review"){
     body = `
       <label class="field-label" style="margin-top:14px;display:block;">${t.kind === "ask" ? "Sorun" : "Cevabın"} (düzenleyebilirsin)</label>
-      <textarea id="review-text" rows="4">${esc(flow.reviewText||"")}</textarea>
+      <textarea id="review-text" rows="4">${esc(flow.reviewText||"")}</textarea>${flow.sttPending ? '<div id="stt-pending" class="hint" style="margin-top:8px;color:var(--accent);">🎧 AI ile daha doğru metne çevriliyor…</div>' : ''}
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn btn-ghost" data-action="lvl-redo">↺ Tekrar Kaydet</button>
         <button class="btn btn-accent" data-action="lvl-confirm">${t.reply ? "Gönder →" : nextLabel}</button>
@@ -1527,7 +1606,7 @@ function renderSpeak(){
         ${renderStepper()}
         <div class="eyebrow">Präsentation · gözden geçir</div>
         <label class="field-label">Konuşman (düzenleyebilirsin)</label>
-        <textarea id="review-text" rows="7">${esc(flow.reviewText||"")}</textarea>
+        <textarea id="review-text" rows="7">${esc(flow.reviewText||"")}</textarea>${flow.sttPending ? '<div id="stt-pending" class="hint" style="margin-top:8px;color:var(--accent);">🎧 AI ile daha doğru metne çevriliyor…</div>' : ''}
         <div class="hint">Konuşma süren: <span class="mono">${fmtTime(flow.timing.speak||0)}</span>${flow.timing.overTime? ' · <span style="color:var(--danger);">süre aşıldı</span>' : ''}</div>
         <div class="btn-row">
           <button class="btn btn-ghost" data-action="speak-redo">↺ Tekrar Kaydet</button>
@@ -1573,7 +1652,7 @@ function renderQAStep(){
   } else if(phase === "review"){
     body = `
       <label class="field-label" style="margin-top:14px;display:block;">Cevabın (düzenleyebilirsin)</label>
-      <textarea id="review-text" rows="4">${esc(flow.reviewText||"")}</textarea>
+      <textarea id="review-text" rows="4">${esc(flow.reviewText||"")}</textarea>${flow.sttPending ? '<div id="stt-pending" class="hint" style="margin-top:8px;color:var(--accent);">🎧 AI ile daha doğru metne çevriliyor…</div>' : ''}
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn btn-ghost" data-action="qa-redo">↺ Tekrar Kaydet</button>
         <button class="btn btn-accent" data-action="qa-confirm">${isLastItem()? "Bitir ve Sonucu Gör →" : "Sonraki →"}</button>
@@ -1661,7 +1740,7 @@ document.getElementById("app").addEventListener("click", (e)=>{
   else if(action === "speak-redo"){ flow.itemPhase = undefined; flow.timing.speak = 0; flow.timing.overTime = false; render(); }
   else if(action === "speak-confirm"){ speakConfirm(); }
   else if(action === "qa-start-mic"){ flow.itemPhase = "recording"; render(); }
-  else if(action === "qa-stop-mic"){ if(activeTimer){ activeTimer.stop(); activeTimer=null; } flow.reviewText = stopRecording(); flow.itemPhase = "review"; render(); }
+  else if(action === "qa-stop-mic"){ if(activeTimer){ activeTimer.stop(); activeTimer=null; } finishMicAndTranscribe(); }
   else if(action === "qa-redo"){ flow.itemPhase = "prompt"; flow.reviewText = ""; render(); }
   else if(action === "qa-confirm"){ const v = document.getElementById("review-text"); commitCurrentItem(v ? v.value : ""); flow.itemPhase = "prompt"; flow.reviewText = ""; render(); }
   else if(action === "listen-current"){ const meta = questionMeta(); if(meta) speak(meta.text); }
@@ -1679,7 +1758,7 @@ document.getElementById("app").addEventListener("click", (e)=>{
     if(window.speechSynthesis) speechSynthesis.cancel();
     flow.itemPhase = "recording"; render();
   }
-  else if(action === "lvl-stop-mic"){ if(activeTimer){ activeTimer.stop(); activeTimer=null; } flow.reviewText = stopRecording(); flow.itemPhase = "review"; render(); }
+  else if(action === "lvl-stop-mic"){ if(activeTimer){ activeTimer.stop(); activeTimer=null; } finishMicAndTranscribe(); }
   else if(action === "lvl-redo"){ flow.itemPhase = "prompt"; flow.reviewText = ""; render(); }
   else if(action === "lvl-confirm"){ lvlConfirm(); }
   else if(action === "lvl-next"){ lvlAdvance(); }
