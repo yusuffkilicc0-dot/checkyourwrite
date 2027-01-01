@@ -19,7 +19,7 @@ Arayüz dili Türkçe; içerik/çıktılar Almanca. Ana bileşenler:
   (ilerleme grafiği, flashcard, kelime listesi PDF).
 - **Kaynaklar**: Çok sayıda Almanya rehberi PDF'i (vize, üniversite, YKS, Ausbildung, Sperrkonto,
   ev bulma, sağlık sigortası vb.) — ücretsiz indirilebilir.
-- **Mündlich Pratik**: Girişli TÜM kullanıcılara açık (admin-only DEĞİL). AI değerlendirme kotası: günde 3 (free) / 10 (premium) / 50 (pro) — `oralQuota.js`. Kapı yalnızca JWT (login) + kota; backend'de admin allowlist yok.
+- **Mündlich Pratik**: Girişli TÜM kullanıcılara açık (admin-only DEĞİL). AI değerlendirme kotası: günde 2 (free) / 100 (premium) / sınırsız (pro) — `oralQuota.js` (`pro: null` = sınırsız). Kapı yalnızca JWT (login) + kota; backend'de admin allowlist yok. **Ses→yazı:** konuşurken ücretsiz tarayıcı tanıması (canlı önizleme); kayıt durunca ses `api/transcribe.js` → **Whisper** ile doğru metne çevrilir (aksanlı Almanca için). `OPENAI_API_KEY` yoksa otomatik tarayıcı metnine düşer.
 
 Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) üzerinden içerik üretiyor.
 
@@ -71,7 +71,8 @@ Sahibi: Yusuf. YouTube (`@deutschlandyusuf`) ve Instagram (`@deutschlandyusuf`) 
 │   │   └── webhook.js       → Stripe olaylarını dinler, Mongo'yu günceller (TEK doğruluk kaynağı)
 │   ├── analyze.js           → metin düzeltme (AI çağrısı)  ✅ konum: api/analyze.js (kökte)
 │   ├── oral-sessions.js     → Mündlich pratik oturumları (girişli tüm kullanıcılar; GET/POST — admin-only DEĞİL)
-│   └── oral-feedback.js     → Mündlich pratik AI geri bildirimi
+│   ├── oral-feedback.js     → Mündlich pratik AI geri bildirimi (ANTHROPIC_API_KEY, kota düşer)
+│   └── transcribe.js        → Ses→yazı (Whisper, OPENAI_API_KEY); girişli; günlük abuse limiti 80; key yoksa 503→tarayıcıya düşer
 ├── backend/            → ⚠️ ESKİ / KULLANILMAYAN standalone Express sunucusu (aşağıdaki nota bak)
 └── *.pdf               → Almanya rehberleri
 ```
@@ -141,7 +142,8 @@ Bunlar geçmişte gerçekten sorun çıkardı. Yeni kod yazarken mutlaka uy:
   - **Geçmiş hata:** Bu env tanımsızken `return_url` `undefined/dashboard.html` oldu →
     Stripe "Invalid URL: An explicit scheme (such as https) must be provided" (500) verdi.
 - Diğer env'ler (Projects seviyesinde): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
-  `MONGODB_URI`, `JWT_SECRET`, `EMAIL_USER`, `EMAIL_PASS`.
+  `MONGODB_URI`, `JWT_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `ANTHROPIC_API_KEY` (analyze + oral-feedback),
+  `OPENAI_API_KEY` (Whisper ses→yazı, `api/transcribe.js`; yoksa Mündlich sadece tarayıcı tanımasına düşer).
 - Env'ler test/live ayrımı Stripe tarafında ayrıdır; portal ayarları ve webhook her iki modda da kurulu olmalı.
 
 ### 4.4 Temiz URL'ler (Vercel klasör yöntemi)
