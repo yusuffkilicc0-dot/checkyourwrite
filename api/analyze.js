@@ -186,7 +186,7 @@ Type values: gram=grammar, spell=spelling, punct=punctuation, case=capitalizatio
     const data = await response.json();
     if (data.error) {
       console.error('Anthropic hatasi (analyze):', JSON.stringify(data.error));
-      return res.status(500).json({ error: 'Sunucu hatasi olustu. Lutfen birkac saniye bekleyip tekrar deneyin.', _debug: { type: data.error.type, message: String(data.error.message || '').slice(0, 300) } });
+      return res.status(500).json({ error: 'Sunucu hatasi olustu. Lutfen birkac saniye bekleyip tekrar deneyin.' });
     }
 
     let raw = data.content[0].text.trim();
