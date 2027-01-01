@@ -6,9 +6,9 @@ import { consumeOral, refundOral } from './_lib/oralQuota.js';
 const ALLOWED_ORIGIN = 'https://www.checkyourwrite.com';
 
 const LIMIT_MESSAGES = {
-  free: 'Bugünkü 3 ücretsiz AI değerlendirme hakkın doldu. Premium ile günde 10, Pro ile günde 50 değerlendirme alabilirsin.',
-  premium: 'Bugünkü 10 AI değerlendirme hakkın doldu. Pro ile günde 50 değerlendirme alabilirsin.',
-  pro: 'Bugünkü 50 AI değerlendirme hakkın doldu (adil kullanım sınırı). Hakkın yarın yenilenir.',
+  free: 'Bugünkü 2 ücretsiz AI değerlendirme hakkın doldu. Premium ile günde 100, Pro ile sınırsız değerlendirme alabilirsin.',
+  premium: 'Bugünkü 100 AI değerlendirme hakkın doldu. Pro ile sınırsız değerlendirme alabilirsin.',
+  pro: 'Sınırsız plandasın.',
 };
 
 /* A2 / B1 / B2 için telc'in resmi Bewertungskriterien'ine göre değerlendirme.
@@ -122,7 +122,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Değerlendirilecek konuşma çok kısa. Önce bir prova yapıp konuşman gerekiyor.' });
   }
 
-  // ── Günlük hak (ücretsiz 3 / Premium 10 / Pro 50) ──
+  // ── Günlük hak (ücretsiz 2 / Premium 100 / Pro sınırsız) ──
   let user, usage;
   try {
     await connectDB();

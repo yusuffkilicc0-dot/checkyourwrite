@@ -1011,7 +1011,7 @@ renderHistoryStrip();
         <li>Sınırsız yazı düzeltme</li>
         <li>Eşanlamlı kelime önerileri</li>
         <li>Telaffuz (ses ile dinle)</li>
-        <li>Mündlich Pratik: günde 10 AI değerlendirmesi</li>
+        <li>Mündlich Pratik: günde 100 AI değerlendirmesi</li>
         <li>Hata geçmişi</li>
       </ul>
       <button class="plan-cta">Premium'u Seç</button>
@@ -1027,7 +1027,7 @@ renderHistoryStrip();
         <li>İlerleme takibi (grafik)</li>
         <li>Hata öğrenme kartları</li>
         <li>Kelime listesi (PDF)</li>
-        <li>Mündlich Pratik: günde 50 AI değerlendirmesi</li>
+        <li>Mündlich Pratik: sınırsız AI değerlendirmesi</li>
       </ul>
       <button class="plan-cta">Pro'yu Seç</button>
     </div>
@@ -1198,7 +1198,7 @@ function openMuendlich() {
   if (localStorage.getItem('checkyourwrite_jwt_token')) {
     window.open('/muendlich.html', '_blank');
   } else {
-    showToast('🎤 Mündlich Pratik için giriş yap — ücretsiz hesapla günde 3 AI değerlendirmesi.', 'info');
+    showToast('🎤 Mündlich Pratik için giriş yap — ücretsiz hesapla günde 2 AI değerlendirmesi.', 'info');
     openEmailModal();
   }
 }

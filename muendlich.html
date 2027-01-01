@@ -6,7 +6,7 @@
 <meta property="og:site_name" content="CheckYourWrite">
 <meta property="og:url" content="https://www.checkyourwrite.com/muendlich.html">
 <meta property="og:title" content="🎤 Mündlich Pratik — telc A2–C1 sözlü sınav simülasyonu">
-<meta property="og:description" content="Seviyeni seç, sınavın tamamını sesli partnerle simüle et; AI telc kriterlerine göre değerlendirsin. Ücretsiz hesapla günde 3 değerlendirme.">
+<meta property="og:description" content="Seviyeni seç, sınavın tamamını sesli partnerle simüle et; AI telc kriterlerine göre değerlendirsin. Ücretsiz hesapla günde 2 değerlendirme.">
 <meta property="og:image" content="https://www.checkyourwrite.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -279,7 +279,7 @@
       telc A2, B1, B2 ve C1 Hochschule sözlü sınavlarını mikrofonla, adım adım simüle et, AI'dan telc kriterlerine göre geri bildirim al.
     </p>
     <p style="color:#8B94AB; font-size:14px; line-height:1.6; margin-bottom:26px;">
-      Ücretsiz hesapla günde <strong style="color:#34D399;">3 AI değerlendirmesi</strong>. Premium ile günde 10, Pro ile günde 50.
+      Ücretsiz hesapla günde <strong style="color:#34D399;">2 AI değerlendirmesi</strong>. Premium ile günde 100, Pro ile sınırsız.
     </p>
     <a href="/?login=1&next=muendlich" style="display:inline-block; padding:12px 24px; background:linear-gradient(135deg,#34D399,#10B981); color:#04221A; text-decoration:none; border-radius:11px; font-family:'Plus Jakarta Sans','Space Grotesk',sans-serif; font-weight:700; font-size:14px;">Giriş yap / Ücretsiz hesap aç →</a>
   </div>
@@ -1079,8 +1079,8 @@ function quotaHtml(){
   const upsell = !out ? ""
     : oralUsage.plan === "pro" ? ' · yarın yenilenir'
     : oralUsage.plan === "premium"
-      ? ' · <a href="/dashboard.html" style="color:var(--accent);">Pro ile günde 50 →</a>'
-      : ' · <a href="/dashboard.html" style="color:var(--accent);">Premium ile günde 10, Pro ile günde 50 →</a>';
+      ? ' · <a href="/dashboard.html" style="color:var(--accent);">Pro ile sınırsız →</a>'
+      : ' · <a href="/dashboard.html" style="color:var(--accent);">Premium ile günde 100, Pro ile sınırsız →</a>';
   return '<div class="hint quota-line">🤖 Bugün kalan AI değerlendirme: <strong'+(out?' style="color:var(--danger);"':'')+'>'+
     oralUsage.remaining+'/'+oralUsage.limit+'</strong>'+upsell+'</div>';
 }
@@ -1332,7 +1332,7 @@ function renderHomeRest(){
           </label>
         </div>
         <hr class="divider">
-        <p class="footnote">Prova yapmak sınırsız ve ücretsiz. Prova bitince "AI Geri Bildirimi Al" ile konuşmanı seçtiğin seviyenin telc kriterlerine göre değerlendirtebilirsin; günlük hak sadece bu değerlendirmeden düşer (ücretsiz hesapta 3, Premium'da 10, Pro'da 50). Konuşma tanıma için Chrome veya Edge önerilir.</p>
+        <p class="footnote">Prova yapmak sınırsız ve ücretsiz. Prova bitince "AI Geri Bildirimi Al" ile konuşmanı seçtiğin seviyenin telc kriterlerine göre değerlendirtebilirsin; günlük hak sadece bu değerlendirmeden düşer (ücretsiz hesapta 2, Premium'da 100, Pro'da sınırsız). Konuşma tanıma için Chrome veya Edge önerilir.</p>
       </div>
     </div>`;
 }
